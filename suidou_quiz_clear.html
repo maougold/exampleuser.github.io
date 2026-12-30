@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ALL MISSION CLEAR!! | 水曜どうでしょう カルトクイズ 100 MISSION</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bakudai&family=Yuji+Syuku&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --suidou-red: #b30000;
+            --suidou-yellow: #ffcc00;
+            --gold: #d4af37;
+            --bg-black: #050505;
+            --text-white: #f8fafc;
+            --fude-font: 'Bakudai', 'Yuji Syuku', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #2a0404 0%, #050505 80%);
+            color: var(--text-white);
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* 星空・金箔パーティクル用Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 最初のクリック誘導オーバーレイ（Web Audio API有効化のため） */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, rgba(179, 0, 0, 0.92), rgba(0, 0, 0, 0.98));
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 1s ease;
+        }
+
+        #intro-overlay.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .intro-badge {
+            font-family: 'Courier New', monospace;
+            color: var(--suidou-yellow);
+            border: 2px solid var(--suidou-yellow);
+            padding: 6px 18px;
+            letter-spacing: 0.25em;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
+        }
+
+        .intro-title {
+            font-family: var(--fude-font);
+            font-size: clamp(2.2rem, 6vw, 4rem);
+            color: var(--suidou-yellow);
+            text-shadow: 3px 3px 0px #000, 0 0 25px rgba(255, 204, 0, 0.6);
+            margin: 0 0 15px;
+            line-height: 1.2;
+        }
+
+        .intro-sub {
+            font-size: 1rem;
+            color: #f1f5f9;
+            margin-bottom: 35px;
+            line-height: 1.8;
+        }
+
+        .start-roll-btn {
+            background: var(--suidou-yellow);
+            color: #000;
+            border: none;
+            padding: 18px 42px;
+            font-size: 1.3rem;
+            font-family: var(--fude-font);
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #997a00, 0 0 25px rgba(255, 204, 0, 0.5);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .start-roll-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #997a00;
+        }
+
+        /* 上下フェードマスク */
+        .fade-mask-top, .fade-mask-bottom {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 14vh;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .fade-mask-top {
+            top: 0;
+            background: linear-gradient(to bottom, #050505 20%, transparent 100%);
+        }
+        .fade-mask-bottom {
+            bottom: 0;
+            background: linear-gradient(to top, #050505 20%, transparent 100%);
+        }
+
+        /* エンドロール本体 */
+        #roll-container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        #roll-content {
+            width: 92%;
+            max-width: 720px;
+            text-align: center;
+            padding-top: 105vh;
+            padding-bottom: 12vh;
+            transform: translateY(0);
+            will-change: transform;
+        }
+
+        .roll-section {
+            margin-bottom: 90px;
+        }
+
+        .roll-title-big {
+            font-family: var(--fude-font);
+            font-size: clamp(2.4rem, 7vw, 4.2rem);
+            color: var(--suidou-yellow);
+            text-shadow: 4px 4px 0 var(--suidou-red), 0 0 25px rgba(255, 204, 0, 0.5);
+            line-height: 1.25;
+            margin-bottom: 20px;
+        }
+
+        .roll-heading {
+            font-family: var(--fude-font);
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            color: var(--suidou-yellow);
+            letter-spacing: 0.1em;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 204, 0, 0.35);
+            display: inline-block;
+        }
+
+        .roll-text {
+            font-size: clamp(1rem, 2.5vw, 1.18rem);
+            line-height: 2.2;
+            color: #e2e8f0;
+            margin: 0 auto 28px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+        }
+
+        .roll-quote {
+            font-family: var(--fude-font);
+            font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+            color: #fff3b0;
+            margin: 40px 0;
+            letter-spacing: 0.08em;
+            text-shadow: 2px 2px 0 var(--suidou-red);
+        }
+
+        .credit-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .credit-role {
+            font-size: 0.85rem;
+            color: var(--suidou-yellow);
+            letter-spacing: 0.2em;
+            margin-bottom: 6px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .credit-name {
+            font-family: var(--fude-font);
+            font-size: 1.6rem;
+            color: #ffffff;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        /* フィナーレ認定証ボックス */
+        .finale-card {
+            margin: 40px auto 30px;
+            padding: 36px 24px;
+            border: 4px solid var(--suidou-yellow);
+            background: rgba(20, 0, 0, 0.85);
+            border-radius: 16px;
+            box-shadow: 0 0 40px rgba(255, 204, 0, 0.25), inset 0 0 20px rgba(179, 0, 0, 0.4);
+        }
+
+        .finale-label {
+            font-family: 'Courier New', monospace;
+            color: #00ff95;
+            font-size: 0.95rem;
+            letter-spacing: 0.25em;
+            margin-bottom: 12px;
+        }
+
+        .finale-rank {
+            font-family: var(--fude-font);
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--suidou-yellow);
+            text-shadow: 3px 3px 0 var(--suidou-red);
+            margin-bottom: 18px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .nav-btn {
+            display: inline-block;
+            padding: 13px 28px;
+            font-family: var(--fude-font);
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .nav-btn-primary {
+            background: var(--suidou-yellow);
+            color: #000;
+            box-shadow: 0 4px 0 #997a00;
+        }
+
+        .nav-btn-secondary {
+            background: transparent;
+            color: var(--suidou-yellow);
+            border: 2px solid var(--suidou-yellow);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.92;
+        }
+
+        /* 右下の操作コントロール */
+        #controls {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 50;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        #controls.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .ctrl-btn {
+            background: rgba(0, 0, 0, 0.75);
+            color: var(--suidou-yellow);
+            border: 1px solid rgba(255, 204, 0, 0.6);
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+        }
+
+        .ctrl-btn:hover {
+            background: var(--suidou-yellow);
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div id="intro-overlay">
+    <div class="intro-badge">ALL 100 MISSIONS COMPLETED</div>
+    <h1 class="intro-title">おめでとうございます！<br>全問制覇 達成</h1>
+    <p class="intro-sub">
+        過酷なる全100問の試練を乗り越えた、<br>
+        真の「藩士」たるあなたへ贈るエンディングロール。
+    </p>
+    <button class="start-roll-btn" onclick="startEnding()">エンドロールを再生する ▶</button>
+</div>
+
+<div class="fade-mask-top"></div>
+<div class="fade-mask-bottom"></div>
+
+<div id="roll-container">
+    <div id="roll-content">
+
+        <div class="roll-section">
+            <div class="roll-title-big">水曜どうでしょう<br>カルトクイズ<br>100 MISSION</div>
+            <p class="roll-text" style="color: #ffcc00; letter-spacing: 0.25em;">
+                — ALL MISSIONS COMPLETE —
+            </p>
+        </div>
+
+        <div class="roll-section">
+            <div class="roll-heading">討ち入り達成、おめでとうございます</div>
+            <p class="roll-text">
+                長い、長い、過酷な旅でありました。<br>
+                あなたは今、全100問という果てしない道のりを<br>
+                ただの一問も逃げ出すことなく走り抜け、<br>
+                見事、すべてのゲートをこじ開けました。
+            </p>
+            <p class="roll-text">
+                不正解のたびに鳴り響く無情なブザー音。<br>
+                画面を激しく揺さぶる「ACCESS DENIED」。<br>
+                シャッフルされ、どこに潜んでいるかも分からない正解。<br>
+                それでもあなたは諦めませんでした。
+            </p>
+        </div>
+
+        <div class="roll-section">
+            <div class="roll-heading">振り返れば、あの名シーン</div>
+            <p class="roll-text">
+                1996年10月、HTBの片隅から始まった伝説の番組。<br>
+                「低予算・低姿勢・低カロリー」を掲げ、<br>
+                サイコロを振っては深夜バスに揺られ、<br>
+                「ケツの肉が取れる夢」を見ながら夜明けを迎えた日々。
+            </p>
+            <p class="roll-text">
+                ダーウィンからアデレードまで砂漠を爆走したオーストラリア。<br>
+                オーロラを追い、ドーム型パスタを生み出したアラスカ。<br>
+                ダルマを積み、ウィリーをかました原付東日本。<br>
+                「いいから海老焼け！」と叫んだ真冬の駐車場。<br>
+                そして、すべての記憶が交差する四国八十八ヶ所……。
+            </p>
+            <div class="roll-quote">「ここをキャンプ地とする」</div>
+        </div>
+
+        <div class="roll-section">
+            <div class="roll-heading">真の藩士である証</div>
+            <p class="roll-text">
+                この100問は、ただの知識を測るテストではありません。<br>
+                それは、あの4人がカメラの前で見せてくれた<br>
+                バカバカしくて、過酷で、どこまでも温かい旅の記憶を<br>
+                あなたがどれほど愛しているか、という証そのものです。
+            </p>
+            <p class="roll-text">
+                大泉洋さんのぼやきに笑い、<br>
+                ミスターのダメ人間ぶりに親近感を覚え、<br>
+                藤村Dの豪快な笑い声に背中を押され、<br>
+                嬉野Dの静かで確かなカメラワークに涙した――。<br>
+                そんなあなただからこそ、この結末にたどり着けたのです。
+            </p>
+            <p class="roll-text">
+                どうか胸を張ってください。<br>
+                今日、この瞬間をもって、あなたは名実ともに<br>
+                「水曜どうでしょう カルトクイズ 100 MISSION」を制覇した<br>
+                伝説の藩士の一人となりました。
+            </p>
+        </div>
+
+        <div class="roll-section">
+            <div class="roll-heading">STAFF / SPECIAL THANKS</div>
+
+            <div class="credit-row">
+                <div class="credit-role">CHALLENGER / TRUE HANSHI</div>
+                <div class="credit-name">画面の前の あなた</div>
+            </div>
+
+            <div class="credit-row">
+                <div class="credit-role">QUIZ PLANNING &amp; DEVELOPMENT</div>
+                <div class="credit-name">Elise Vanessa</div>
+            </div>
+
+            <div class="credit-row">
+                <div class="credit-role">INSPIRATION &amp; ETERNAL RESPECT</div>
+                <div class="credit-name">水曜どうでしょう ＆ 全国の藩士たち</div>
+            </div>
+
+            <div class="credit-row">
+                <div class="credit-role">MOTTO</div>
+                <div class="credit-name">低予算・低姿勢・低カロリー</div>
+            </div>
+        </div>
+
+        <div class="roll-section">
+            <div class="roll-quote">「一生どうでしょうします」</div>
+            <p class="roll-text">
+                旅に終わりはありません。<br>
+                またいつか、どこかの道端で。<br>
+                最後までお付き合いいただき、<br>
+                本当にありがとうございました！
+            </p>
+
+            <div class="finale-card">
+                <div class="finale-label">★ CERTIFICATE OF COMPLETION ★</div>
+                <div class="finale-rank">免許皆伝・真の藩士</div>
+                <p class="roll-text" style="margin-bottom: 10px;">
+                    全100問 制覇達成おめでとうございます！<br>
+                    お時間があれば、ぜひまた次の旅へ。
+                </p>
+                <div class="nav-buttons">
+                    <a href="suidou_quiz_100mission_v2.html" class="nav-btn nav-btn-primary">もう一度挑戦する</a>
+                    <a href="TOP.html" class="nav-btn nav-btn-secondary">TOPページへ戻る</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="controls">
+    <button class="ctrl-btn" id="pause-btn" onclick="togglePause()">PAUSE</button>
+    <button class="ctrl-btn" id="speed-btn" onclick="toggleSpeed()">SPEED x1</button>
+    <button class="ctrl-btn" onclick="skipToEnd()">SKIP ▶|</button>
+    <button class="ctrl-btn" id="mute-btn" onclick="toggleMute()">SOUND ON</button>
+</div>
+
+<script>
+    /* 背景の星空・金箔パーティクル */
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({ length: 70 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2 + 0.5,
+            speed: Math.random() * 0.4 + 0.15,
+            alpha: Math.random() * 0.7 + 0.3
+        }));
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function drawStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+            ctx.fillStyle = `rgba(255, 215, 90, ${s.alpha})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+            s.y -= s.speed;
+            if (s.y < -5) {
+                s.y = canvas.height + 5;
+                s.x = Math.random() * canvas.width;
+            }
+        }
+        requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    /* Web Audio API シンプル・ノスタルジックメロディ */
+    let audioCtx = null;
+    let isMuted = false;
+    let bgmTimer = null;
+    const notes = [
+        261.63, 329.63, 392.00, 523.25,
+        493.88, 392.00, 329.63, 293.66,
+        261.63, 293.66, 329.63, 392.00,
+        349.23, 329.63, 293.66, 261.63
+    ];
+    let noteIdx = 0;
+
+    function playTone(freq, duration) {
+        if (!audioCtx || isMuted) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.07, audioCtx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playFanfare() {
+        const chord = [261.63, 329.63, 392.00, 523.25];
+        chord.forEach((f, i) => {
+            setTimeout(() => playTone(f, 0.9), i * 110);
+        });
+    }
+
+    function startBGM() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        playFanfare();
+        setTimeout(() => {
+            bgmTimer = setInterval(() => {
+                playTone(notes[noteIdx], 1.1);
+                noteIdx = (noteIdx + 1) % notes.length;
+            }, 900);
+        }, 1200);
+    }
+
+    function toggleMute() {
+        isMuted = !isMuted;
+        document.getElementById('mute-btn').innerText = isMuted ? 'SOUND OFF' : 'SOUND ON';
+    }
+
+    /* エンドロール・スクロール制御 */
+    const rollContent = document.getElementById('roll-content');
+    let scrollY = 0;
+    let isPaused = false;
+    let speedMultiplier = 1;
+    let animId = null;
+    let maxScroll = 0;
+
+    function startEnding() {
+        document.getElementById('intro-overlay').classList.add('fade-out');
+        document.getElementById('controls').classList.add('visible');
+        startBGM();
+        maxScroll = rollContent.scrollHeight - window.innerHeight * 0.92;
+        if (maxScroll < 0) maxScroll = 0;
+        loopRoll();
+    }
+
+    function loopRoll() {
+        if (!isPaused && scrollY < maxScroll) {
+            scrollY += 0.85 * speedMultiplier;
+            rollContent.style.transform = `translateY(${-scrollY}px)`;
+        }
+        animId = requestAnimationFrame(loopRoll);
+    }
+
+    function togglePause() {
+        isPaused = !isPaused;
+        document.getElementById('pause-btn').innerText = isPaused ? 'RESUME' : 'PAUSE';
+    }
+
+    function toggleSpeed() {
+        if (speedMultiplier === 1) speedMultiplier = 2;
+        else if (speedMultiplier === 2) speedMultiplier = 4;
+        else speedMultiplier = 1;
+        document.getElementById('speed-btn').innerText = `SPEED x${speedMultiplier}`;
+    }
+
+    function skipToEnd() {
+        scrollY = maxScroll;
+        rollContent.style.transform = `translateY(${-scrollY}px)`;
+    }
+</script>
+</body>
+</html>
