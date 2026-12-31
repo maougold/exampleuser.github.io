@@ -2,13 +2,21 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ELISE VANESSA | MIRACLE ARCHIVE</title>
     <style>
-        body { margin: 0; display: flex; height: 100vh; font-family: "MS PGothic", "IPAMonaPGothic", sans-serif; background-color: #efefef; }
+        body {
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            font-family: "MS PGothic", "IPAMonaPGothic", sans-serif;
+            background-color: #efefef;
+        }
         
         /* サイドバー */
         #sidebar {
             width: 280px;
+            flex-shrink: 0;
             background-color: #f0f0f0;
             border-right: 2px solid #ccc;
             display: flex;
@@ -26,11 +34,11 @@
 
         .cat { 
             font-weight: bold; 
-            color: #ff0000; 
-            margin: 12px 0 5px 0; 
+            color: #b91c1c; 
+            margin: 14px 0 6px 0; 
             font-size: 12px; 
-            border-bottom: 1px solid #ccc;
-            padding-bottom: 2px;
+            border-bottom: 1px solid #d4af37;
+            padding-bottom: 3px;
         }
         .cat:first-child { margin-top: 0; }
 
@@ -38,20 +46,31 @@
             display: block;
             color: #0000ff;
             text-decoration: none;
-            margin: 3px 0 3px 10px;
+            margin: 4px 0 4px 8px;
+            padding: 2px 4px;
             font-size: 12px;
             cursor: pointer;
             line-height: 1.4;
+            border-radius: 2px;
         }
         .item:hover { text-decoration: underline; background-color: #eef; }
         .item:visited { color: #551a8b; }
 
         /* バッジ（簡易再現） */
-        .new-tag { color: #ff416c; font-weight: bold; font-size: 9px; margin-right: 3px; }
+        .new-tag {
+            color: #fff;
+            background-color: #dc2626;
+            font-weight: bold;
+            font-size: 9px;
+            padding: 1px 4px;
+            border-radius: 2px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
 
-        /* 支援・メッセージセクション（移植） */
+        /* 支援・メッセージセクション */
         .support-section {
-            margin-top: 15px;
+            margin-top: 12px;
             padding: 12px;
             background-color: #fff;
             border: 1px solid #c9184a;
@@ -71,11 +90,12 @@
             font-weight: bold;
             font-size: 11px;
         }
+        .btn-link:last-child { margin-bottom: 0; }
         .btn-ofuse { background: #f39c12; color: white; border: 1px solid #d35400; }
         .btn-amazon { background: linear-gradient(to bottom, #f7dfa1, #f0c14b); color: #111; border: 1px solid #a88734; }
 
         /* メインエリア */
-        #main-view { flex-grow: 1; background-color: #fff; }
+        #main-view { flex-grow: 1; background-color: #fff; min-width: 0; }
         iframe { width: 100%; height: 100%; border: none; }
     </style>
 </head>
@@ -84,30 +104,14 @@
     <nav id="sidebar">
         <div class="article-list">
             <div class="cat">■ 主要コンテンツ</div>
-            <span class="item" onclick="changePage('top.html')">トップページ(Top)</span>
+            <span class="item" onclick="changePage('TOP.html')">トップページ(Top)</span>
             <span class="item" onclick="changePage('https://jbbs.shitaraba.net/radio/14067/')">したらば掲示板</span>
             <span class="item" onclick="changePage('clock.html')">デジタル時計</span>
             <span class="item" onclick="changePage('Clock_Gold.html')">アラーム時計</span>
             <span class="item" onclick="changePage('kiseki_a.html')">奇跡体験</span>
-            
 
-            <div class="cat">■ 文芸・連載小説スレ</div>
-            <span class="item" onclick="changePage('THE_FOUR_KINGS.html')">ｼｮｰﾄｼｮｰﾄ『四天王』全6話</span>
-            
-            <span class="item" onclick="changePage('novel_complete.html')">小説『沈黙の解剖』 報道の死と再生</span>
-            <span class="item" onclick="changePage('novel_sabaku_02.html')">小説『砂漠の落日』テロの連鎖を断つ</span>
-            <span class="item" onclick="changePage('Episode_Zero.html')">小説『沈黙の火種』窓越しの深淵</span>
-            <span class="item" onclick="changePage('Reichs_style.html')">論文『ヒトラーと国家統制の正体』</span>
-
-            
-            <span class="item" onclick="changePage('kouryaku_7AB7AB7.html')">夏ゴージャススロット攻略ガイド</span>
-            <span class="item" onclick="changePage('NMI_ARCHIVE.html')">ﾆｬﾝｺﾐｯｼｮﾝｲﾝﾎﾟｯｼﾌﾞﾙ攻略ガイド</span>
-            <span class="item" onclick="changePage('amida_guide_book.html')">極・阿弥陀占17種運勢完全解説</span>
-            <span class="item" onclick="changePage('GUIDE_GREEN_5.html')">謎ジャネレーターシリーズ マニュアル</span>
-
-            
-            
             <div class="cat">■ ブラウザゲーム・謎シミュレータ</div>
+            <span class="item" onclick="changePage('suidou_quiz_100mission_v2.html')"><span class="new-tag">NEW</span>水曜どうでしょう カルトクイズ 100 MISSION</span>
             <span class="item" onclick="changePage('Star_Terminal_2026.html')">スター・ターミナル</span>
             <span class="item" onclick="changePage('Q22GATE_22ROYAL.html')">猫に関する全22問題</span>
             <span class="item" onclick="changePage('HAPPYPROTOCOL.html')">ハッピー・プロトコルクイズ</span>
@@ -119,15 +123,31 @@
             <span class="item" onclick="changePage('amida-fortune.html')">あみだくじ占い</span>
             <span class="item" onclick="changePage('MOVIE_5W1H_LOL.html')">5W1H 超バカ映画生成機</span>
             <span class="item" onclick="changePage('MYSTERY_ART_GENERATOR.html')">ミステリーアート 生成機</span>
-             <span class="item" onclick="changePage('BREAKING_NEWS_LOL.html')">ニュース速報 生成機</span>
+            <span class="item" onclick="changePage('BREAKING_NEWS_LOL.html')">ニュース速報 生成機</span>
             <span class="item" onclick="changePage('RANDOM_MAP_NEWS.html')">緊急災害情報 生成機</span>
             <span class="item" onclick="changePage('YOUTUBE_SHORT_NEWS.html')">YOUTUBEショート弾幕 生成機</span>
             <span class="item" onclick="changePage('NIKONIKO_MOJI_SHOT.html')">ニコニコ動画弾幕 生成機</span>
             <span class="item" onclick="changePage('LIVE_MOJI_FUNNY.html')">実況LIVEツッコミコメ 生成機</span>
             <span class="item" onclick="changePage('GLITCH_ARTIST.html')">⚡ GLITCH ARTIST ⚡</span>
             <span class="item" onclick="changePage('WORD_AVALANCHE_PERFECT.html')">⚡ WORD AVALANCHE: PERFECT ⚡</span>
-            <span class="item" onclick="changePage('CYBER_NEON_MOTION_STUDIO.html')">⚡ CYBER NEON: STUDIO PRO & EXPORTER ⚡</span>
+            <span class="item" onclick="changePage('CYBER_NEON_MOTION_STUDIO.html')">⚡ CYBER NEON: STUDIO PRO &amp; EXPORTER ⚡</span>
 
+            <div class="cat">■ 文芸・連載小説スレ</div>
+            <span class="item" onclick="changePage('THE_FOUR_KINGS.html')">ｼｮｰﾄｼｮｰﾄ『四天王』全6話</span>
+            <span class="item" onclick="changePage('novel_complete.html')">小説『沈黙の解剖』 報道の死と再生</span>
+            <span class="item" onclick="changePage('novel_sabaku_02.html')">小説『砂漠の落日』テロの連鎖を断つ</span>
+            <span class="item" onclick="changePage('Episode_Zero.html')">小説『沈黙の火種』窓越しの深淵</span>
+            <span class="item" onclick="changePage('Reichs_style.html')">論文『ヒトラーと国家統制の正体』</span>
+            <span class="item" onclick="changePage('kouryaku_7AB7AB7.html')">夏ゴージャススロット攻略ガイド</span>
+            <span class="item" onclick="changePage('NMI_ARCHIVE.html')">ﾆｬﾝｺﾐｯｼｮﾝｲﾝﾎﾟｯｼﾌﾞﾙ攻略ガイド</span>
+            <span class="item" onclick="changePage('amida_guide_book.html')">極・阿弥陀占17種運勢完全解説</span>
+            <span class="item" onclick="changePage('GUIDE_GREEN_5.html')">謎ジャネレーターシリーズ マニュアル</span>
+
+            <div class="cat">■ 祭・バズ投稿ランキング</div>
+            <span class="item" onclick="changePage('posts.html')">バズ投稿TOP10 Part1</span>
+            <span class="item" onclick="changePage('SpecialRanking.html')">バズ投稿TOP10 Part2</span>
+            <span class="item" onclick="changePage('RANKING_top10_20260555.html')">バズ投稿TOP10 Part3</span>
+            <span class="item" onclick="changePage('RANKING_JAPAN_TV.html')">バズ投稿JAPAN Part4</span>
 
             <div class="cat">■ オールドメディア</div>
             <span class="item" onclick="changePage('TMKW_MONG_001.html')">藤和彦に完全論破の玉川徹</span>
@@ -147,7 +167,6 @@
             <span class="item" onclick="changePage('yahoo_UK_KS02.html')">第2編 キア・スターマー政権<br>外交・安全保障</span>
             <span class="item" onclick="changePage('yahoo_UK_KS03.html')">第3編 キア・スターマー政権<br>民衆運動・政権崩壊</span>
 
-
             <div class="cat">■ 構造・検証・分析</div>
             <span class="item" onclick="changePage('JDVANCE2028.html')">JD・ヴァンス副大統領は「共和党を装った民主党員」なのか？</span>
             <span class="item" onclick="changePage('Attempted_assassination_of_Trump.html')">ドナルド・J・トランプ氏暗殺未遂事件・脅威リスト</span>
@@ -165,7 +184,6 @@
             <span class="item" onclick="changePage('gasoline_100posts.html')">ガソリン170円維持に毎週42円の補助金投入</span>
             <span class="item" onclick="changePage('tamagawa_100posts.html')">玉川徹氏、番組内で堂々の人種差別排除発言</span>
             <span class="item" onclick="changePage('nsutatbs_100posts.html')">Nスタ、トランプ暗殺未遂で完全テロ擁護</span>
-        
 
             <div class="cat">■ AI・宗教・思想</div>
             <span class="item" onclick="changePage('korea-policy-detailed.html')">日韓関係と竹島問題</span>
@@ -180,13 +198,6 @@
             <span class="item" onclick="changePage('aruaruzen.html')">アルゼンチン用語ｽﾗﾝｸﾞ</span>
             <span class="item" onclick="changePage('supe.html')">スペイン用語ｽﾗﾝｸﾞ</span>
             <span class="item" onclick="changePage('yahoo_ab005.html')">【脳がバグる】SFの「傾く家」</span>
-            
-            <div class="cat">■ 祭・バズ投稿ランキング</div>
-            <span class="item" onclick="changePage('posts.html')">バズ投稿TOP10 Part1</span>
-            <span class="item" onclick="changePage('SpecialRanking.html')">バズ投稿TOP10 Part2</span>
-            <span class="item" onclick="changePage('RANKING_top10_20260555.html')">バズ投稿TOP10 Part3</span>
-            <span class="item" onclick="changePage('RANKING_JAPAN_TV.html')">バズ投稿JAPAN Part4</span>
-
         </div>
 
         <div class="support-section">
@@ -194,13 +205,13 @@
                 <strong>活動へのご支援</strong><br>
                 翻訳活動の維持・継続のため、温かいご支援をお願いいたします。
             </div>
-            <a href="https://ofuse.me/7a4dcbad" target="_blank" class="btn-link btn-ofuse">💌 OFUSEで応援</a>
-            <a href="https://www.amazon.jp/hz/wishlist/ls/204FNL7FFUQPZ" target="_blank" class="btn-link btn-amazon">📦 ほしいものリスト</a>
+            <a href="https://ofuse.me/7a4dcbad" target="_blank" rel="noopener noreferrer" class="btn-link btn-ofuse">💌 OFUSEで応援</a>
+            <a href="https://www.amazon.jp/hz/wishlist/ls/204FNL7FFUQPZ" target="_blank" rel="noopener noreferrer" class="btn-link btn-amazon">📦 ほしいものリスト</a>
         </div>
     </nav>
 
     <main id="main-view">
-<iframe id="content-frame" src="top.html"></iframe>
+        <iframe id="content-frame" src="TOP.html"></iframe>
     </main>
 
     <script>
